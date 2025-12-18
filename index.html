@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>圣诞快乐</title>
+
+    <!-- 手写字体 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            background: #000;
+        }
+
+        #bg-image {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 2s ease-in-out;
+        }
+
+        .effects {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        #prompt {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 2.4rem;
+            color: #fff;
+            text-shadow: 0 0 20px gold;
+            text-align: center;
+            z-index: 10;
+            opacity: 1;
+            transition: opacity 1.5s ease-out;
+            pointer-events: none;
+        }
+
+        .fine-snow {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 6px #fff;
+            animation: fall linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10px) translateX(0); opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% { transform: translateY(110vh) translateX(var(--sway)); opacity: 0; }
+        }
+
+        .fine-big-snow {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #fff;
+            animation: big-fall linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes big-fall {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.9; }
+            100% { transform: translateY(110vh) translateX(var(--big-sway)) rotate(720deg); opacity: 0.9; }
+        }
+
+        .top-star {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 12px #fff;
+            animation: star-twinkle linear infinite;
+            z-index: 3;
+            opacity: 0;
+            transition: opacity 2s ease-in 1.5s;
+        }
+
+        @keyframes star-twinkle {
+            0%, 100% { opacity: 0.4; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.4); }
+        }
+
+        #blessings {
+            position: absolute;
+            top: 50%;
+            right: 4%;
+            transform: translateY(-50%);
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 3.4rem;
+            color: #fff;
+            text-shadow: 0 0 20px rgba(255,215,0,0.8);
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            letter-spacing: 1.0em;
+            line-height: 2.2;
+            white-space: nowrap;
+            max-height: 100vh;
+            overflow: hidden;
+            z-index: 5;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        .char {
+            display: inline-block;
+            opacity: 0;
+            transform: scale(0) rotate(20deg);
+            animation: magic-appear 1.2s ease-out forwards;
+        }
+
+        @keyframes magic-appear {
+            0% { opacity: 0; transform: scale(0) rotate(20deg); }
+            60% { opacity: 0.8; transform: scale(1.2) rotate(-10deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0); }
+        }
+
+        /* 开场雪花炸开（小一点） */
+        .opening-snowflake {
+            position: absolute;
+            font-size: 35px;
+            color: #fff;
+            text-shadow: 0 0 15px #fff;
+            animation: snow-burst 1.5s ease-out forwards;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        @keyframes snow-burst {
+            0% { transform: scale(0) rotate(0deg); opacity: 0; }
+            30% { transform: scale(1.6) rotate(180deg); opacity: 1; }
+            100% { transform: scale(0) rotate(360deg); opacity: 0; }
+        }
+
+        /* 粒子飞散（通用） */
+        .particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #fff;
+            animation: particle-fly 1.5s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes particle-fly {
+            0% { transform: translate(0,0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <img id="bg-image" src="https://s41.ax1x.com/2025/12/19/pZ1aB7Q.jpg" alt="圣诞树背景">
+
+    <div class="effects">
+        <div id="blessings"></div>
+    </div>
+
+    <div id="prompt">Tap to Light the Christmas Tree ✨</div>
+
+    <audio id="bgm" loop>
+        <source src="https://cdn.pixabay.com/download/audio/2022/11/24/audio_5e6b0c1c3e.mp3?filename=jingle-bells-113118.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const bgImage = document.getElementById('bg-image');
+        const prompt = document.getElementById('prompt');
+        const bgm = document.getElementById('bgm');
+        bgm.volume = 0.3;
+        let activated = false;
+
+        // 开场激活（只执行一次）
+        function performOpening(e) {
+            if (activated) return;
+            activated = true;
+            prompt.style.opacity = 0;
+            bgImage.style.opacity = 1;
+            bgm.play().catch(() => {});
+
+            document.querySelectorAll('.fine-snow, .fine-big-snow').forEach(el => {
+                el.style.opacity = '';
+            });
+
+            document.querySelectorAll('.top-star').forEach(star => {
+                star.style.opacity = 1;
+            });
+
+            const x = e.clientX || window.innerWidth / 2;
+            const y = e.clientY || window.innerHeight / 2;
+
+            // 开场小雪花炸开
+            const bigSnow = document.createElement('div');
+            bigSnow.className = 'opening-snowflake';
+            bigSnow.textContent = '❄';
+            bigSnow.style.left = (x - 17.5) + 'px';
+            bigSnow.style.top = (y - 17.5) + 'px';
+            document.body.appendChild(bigSnow);
+            setTimeout(() => bigSnow.remove(), 1500);
+
+            // 开场45个粒子
+            for (let i = 0; i < 45; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                const angle = (i / 45) * Math.PI * 2;
+                const dist = 80 + Math.random() * 100;
+                p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+                p.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+                p.style.left = x + 'px';
+                p.style.top = y + 'px';
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 1500);
+            }
+
+            setTimeout(nextBlessing, 1500);
+        }
+
+        // 后续点击：纯白色粒子炸开（20个，永远有效）
+        function performSubsequentBurst(e) {
+            const x = e.clientX || e.touches[0].clientX;
+            const y = e.clientY || e.touches[0].clientY;
+
+            for (let i = 0; i < 20; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                const angle = (i / 20) * Math.PI * 2;
+                const dist = 60 + Math.random() * 70;
+                p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+                p.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+                p.style.left = x + 'px';
+                p.style.top = y + 'px';
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 1500);
+            }
+        }
+
+        // 祝福语逻辑
+        const blessings = [
+            "圣诞快乐小玉",
+            "小玉天天开心",
+            "岁岁圣诞欢愉",
+            "愿你圣诞无忧",
+            "圣诞暖意盈怀",
+            "平安圣诞顺遂"
+        ];
+        const container = document.getElementById('blessings');
+        let index = 0;
+
+        function showText(text) {
+            container.innerHTML = '';
+            text.split('').forEach((char, i) => {
+                const span = document.createElement('span');
+                span.textContent = char;
+                span.className = 'char';
+                span.style.animationDelay = `${i * 0.15}s`;
+                container.appendChild(span);
+            });
+            container.style.opacity = 1;
+        }
+
+        function nextBlessing() {
+            if (!activated) return;
+            showText(blessings[index]);
+            index = (index + 1) % blessings.length;
+            setTimeout(nextBlessing, 6000);
+        }
+
+        // 雪花和星星生成（保持不变）
+        function createFineSnow() {
+            const snow = document.createElement('div');
+            snow.className = 'fine-snow';
+            snow.style.left = Math.random() * 100 + 'vw';
+            const size = Math.random() * 1.5 + 1.5;
+            snow.style.width = snow.style.height = size + 'px';
+            const duration = Math.random() * 8 + 12;
+            snow.style.animationDuration = duration + 's';
+            const sway = (Math.random() - 0.5) * 100;
+            snow.style.setProperty('--sway', sway + 'px');
+            document.querySelector('.effects').appendChild(snow);
+            setTimeout(() => snow.remove(), duration * 1000 + 1000);
+        }
+        setInterval(createFineSnow, 100);
+
+        function createFineBigSnow() {
+            const snow = document.createElement('div');
+            snow.className = 'fine-big-snow';
+            snow.style.left = Math.random() * 100 + 'vw';
+            const duration = Math.random() * 15 + 25;
+            snow.style.animationDuration = duration + 's';
+            const sway = (Math.random() - 0.5) * 150;
+            snow.style.setProperty('--big-sway', sway + 'px');
+            document.querySelector('.effects').appendChild(snow);
+            setTimeout(() => snow.remove(), duration * 1000 + 1000);
+        }
+        setInterval(createFineBigSnow, 4000);
+
+        const starCount = 8;
+        for (let i = 0; i < starCount; i++) {
+            const star = document.createElement('div');
+            star.className = 'top-star';
+            star.style.left = (45 + Math.random() * 10) + '%';
+            star.style.top = (10 + Math.random() * 15) + '%';
+            star.style.animationDelay = Math.random() * 4 + 's';
+            star.style.animationDuration = (Math.random() * 4 + 4) + 's';
+            document.querySelector('.effects').appendChild(star);
+        }
+
+        // 统一点击事件：第一次执行开场，后续每次执行粒子炸开
+        function handleClick(e) {
+            performOpening(e);
+            performSubsequentBurst(e);
+        }
+
+        document.body.addEventListener('click', handleClick);
+        document.body.addEventListener('touchstart', handleClick);
+    </script>
+</body>
+</html>
